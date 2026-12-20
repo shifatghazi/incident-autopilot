@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespaces.yaml
+  - control-plane.yaml
+  - shop.yaml
+patches:
+  - target: { kind: Deployment, labelSelector: "part-of=shop" }
+    patch: |-
+      - op: add
+        path: /metadata/namespace
+        value: shop
+  - target: { kind: Service, name: "gateway|checkout|cart|inventory|payments|bank" }
+    patch: |-
+      - op: add
+        path: /metadata/namespace
+        value: shop

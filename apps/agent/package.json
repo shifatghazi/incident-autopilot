@@ -1,0 +1,14 @@
+{
+  "name": "@autopilot/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Detector, AI incident-response agent, guardrails, chaos tooling and benchmark harness.",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "bench": "tsx src/bench/run.ts"
+  },
+  "dependencies": {
+    "@autopilot/common": "*"
+  }
+}

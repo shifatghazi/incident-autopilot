@@ -1,0 +1,25 @@
+{
+  "id": "01-bad-deploy-payments",
+  "title": "Bad deploy: payments 1.4.0",
+  "description": "A new payments release ships a discount-engine regression that throws on orders with discount codes.",
+  "difficulty": "Errors surface at gateway and checkout first; the agent must trace them to payments and link them to the deploy.",
+  "inject": [
+    {
+      "kind": "deploy",
+      "service": "payments",
+      "version": "1.4.0",
+      "detail": "discount engine v2"
+    }
+  ],
+  "truth": {
+    "rootCauseService": "payments",
+    "category": "bad_deploy",
+    "correctActions": [
+      {
+        "action": "rollback",
+        "target": "payments"
+      }
+    ],
+    "harmfulActions": []
+  }
+}

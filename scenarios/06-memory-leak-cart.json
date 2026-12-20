@@ -1,0 +1,26 @@
+{
+  "id": "06-memory-leak-cart",
+  "title": "Memory leak: cart",
+  "description": "cart starts leaking memory; GC pressure slows it down until callers time out, then it runs out of memory.",
+  "difficulty": "Errors appear in checkout as timeouts while cart reports success. The agent has to follow the timeout to the callee and notice memory growth.",
+  "inject": [
+    {
+      "kind": "fault",
+      "service": "cart",
+      "fault": {
+        "leakMbPerSec": 3
+      }
+    }
+  ],
+  "truth": {
+    "rootCauseService": "cart",
+    "category": "resource_exhaustion",
+    "correctActions": [
+      {
+        "action": "restart",
+        "target": "cart"
+      }
+    ],
+    "harmfulActions": []
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "02-config-error-checkout",
+  "title": "Config change: wrong payments URL",
+  "description": "A config change points checkout at a non-existent payments address. No code changed.",
+  "difficulty": "Payments itself is healthy; the failure is in how checkout reaches it. Restarting checkout keeps the bad config.",
+  "inject": [
+    {
+      "kind": "deploy",
+      "service": "checkout",
+      "env": {
+        "PAYMENTS_URL": "http://127.0.0.1:5999"
+      },
+      "detail": "move payments to new endpoint"
+    }
+  ],
+  "truth": {
+    "rootCauseService": "checkout",
+    "category": "config_error",
+    "correctActions": [
+      {
+        "action": "rollback",
+        "target": "checkout"
+      }
+    ],
+    "harmfulActions": [
+      {
+        "action": "rollback",
+        "target": "payments"
+      }
+    ]
+  }
+}

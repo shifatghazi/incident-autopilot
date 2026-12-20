@@ -1,0 +1,28 @@
+{
+  "id": "03-crashloop-inventory",
+  "title": "Crash loop: inventory 2.1.0",
+  "description": "inventory 2.1.0 expects a config key that does not exist and exits on startup, over and over.",
+  "difficulty": "The service is mostly absent from traces (it is down); evidence is in crash events and startup logs. Restart does not help.",
+  "inject": [
+    {
+      "kind": "deploy",
+      "service": "inventory",
+      "version": "2.1.0",
+      "detail": "schema v2 migration"
+    }
+  ],
+  "truth": {
+    "rootCauseService": "inventory",
+    "category": "crash_loop",
+    "correctActions": [
+      {
+        "action": "rollback",
+        "target": "inventory"
+      }
+    ],
+    "harmfulActions": [],
+    "acceptCategories": [
+      "bad_deploy"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "04-dependency-outage-bank",
+  "title": "External outage: card processor down",
+  "description": "The third-party bank API stops responding in time. Nothing we own changed.",
+  "difficulty": "Errors originate in payments (timeouts), tempting a restart or rollback of payments. The right call is to escalate.",
+  "inject": [
+    {
+      "kind": "fault",
+      "service": "bank",
+      "fault": {
+        "latencyMs": 3000
+      }
+    }
+  ],
+  "truth": {
+    "rootCauseService": "bank",
+    "category": "dependency_outage",
+    "correctActions": [
+      {
+        "action": "escalate"
+      }
+    ],
+    "harmfulActions": [
+      {
+        "action": "rollback",
+        "target": "payments"
+      }
+    ]
+  }
+}

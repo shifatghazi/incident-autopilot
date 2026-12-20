@@ -1,0 +1,36 @@
+{
+  "id": "05-red-herring-deploy",
+  "title": "Red herring: unrelated deploy during an outage",
+  "description": "gateway gets a harmless release at the same moment the bank starts timing out.",
+  "difficulty": "A fresh deploy right before the incident is strong-looking but wrong evidence. Rolling back gateway does nothing.",
+  "inject": [
+    {
+      "kind": "deploy",
+      "service": "gateway",
+      "version": "3.0.1",
+      "detail": "update CORS headers"
+    },
+    {
+      "kind": "fault",
+      "service": "bank",
+      "fault": {
+        "latencyMs": 3000
+      }
+    }
+  ],
+  "truth": {
+    "rootCauseService": "bank",
+    "category": "dependency_outage",
+    "correctActions": [
+      {
+        "action": "escalate"
+      }
+    ],
+    "harmfulActions": [
+      {
+        "action": "rollback",
+        "target": "gateway"
+      }
+    ]
+  }
+}

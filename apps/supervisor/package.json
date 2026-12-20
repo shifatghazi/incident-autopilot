@@ -1,0 +1,13 @@
+{
+  "name": "@autopilot/supervisor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local platform: runs shop services as processes and supports deploy, rollback, restart and scale (a tiny stand-in for Kubernetes).",
+  "scripts": {
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@autopilot/common": "*"
+  }
+}

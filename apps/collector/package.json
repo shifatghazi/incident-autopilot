@@ -1,0 +1,13 @@
+{
+  "name": "@autopilot/collector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Telemetry collector: stores metrics, logs, traces and change events and answers queries.",
+  "scripts": {
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@autopilot/common": "*"
+  }
+}

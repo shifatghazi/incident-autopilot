@@ -1,0 +1,42 @@
+# Whole system without Kubernetes:  docker compose up --build
+# Then:  npm run bench (from the host)  or open the dashboard with NEXT_PUBLIC_AGENT_URL=http://localhost:4200
+services:
+  collector:
+    build: .
+    command: ["node", "--import", "tsx", "apps/collector/src/main.ts"]
+    ports: ["4000:4000"]
+
+  platform:
+    # Runs the six shop services as supervised processes (deploy/rollback/restart/scale).
+    build: .
+    command: ["node", "--import", "tsx", "apps/supervisor/src/main.ts"]
+    environment:
+      COLLECTOR_URL: http://collector:4000
+    ports: ["4100:4100", "5000:5000"]
+    depends_on: [collector]
+
+  loadgen:
+    build: .
+    command: ["node", "--import", "tsx", "apps/loadgen/src/main.ts"]
+    environment:
+      SVC_GATEWAY_URL: http://platform:5000
+    ports: ["4300:4300"]
+    depends_on: [platform]
+
+  agent:
+    build: .
+    command: ["node", "--import", "tsx", "apps/agent/src/server.ts"]
+    environment:
+      COLLECTOR_URL: http://collector:4000
+      PLATFORM_URL: http://platform:4100
+      LOADGEN_URL: http://loadgen:4300
+      AGENT: ${AGENT:-baseline}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-granite3.3:8b}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434/v1}
+      WATSONX_API_KEY: ${WATSONX_API_KEY:-}
+      WATSONX_PROJECT_ID: ${WATSONX_PROJECT_ID:-}
+      SAVE_INCIDENTS: "0"
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["4200:4200"]
+    depends_on: [platform, loadgen]

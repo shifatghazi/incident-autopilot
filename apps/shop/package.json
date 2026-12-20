@@ -1,0 +1,13 @@
+{
+  "name": "@autopilot/shop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The demo online shop: six small services the agent has to keep healthy.",
+  "scripts": {
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@autopilot/common": "*"
+  }
+}

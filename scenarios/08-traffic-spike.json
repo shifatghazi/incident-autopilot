@@ -1,0 +1,23 @@
+{
+  "id": "08-traffic-spike",
+  "title": "Traffic spike: checkout saturated",
+  "description": "A flash sale multiplies traffic 5x. checkout runs out of capacity and requests queue.",
+  "difficulty": "Nothing is broken; the code is fine. Restarts and rollbacks do nothing. The fix is to add replicas to the saturated service.",
+  "inject": [
+    {
+      "kind": "load",
+      "rps": 40
+    }
+  ],
+  "truth": {
+    "rootCauseService": "checkout",
+    "category": "capacity",
+    "correctActions": [
+      {
+        "action": "scale",
+        "target": "checkout"
+      }
+    ],
+    "harmfulActions": []
+  }
+}

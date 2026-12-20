@@ -1,0 +1,47 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Typecheck and build dashboard
+        run: npm run typecheck -w apps/dashboard && npm run build -w apps/dashboard
+
+  smoke:
+    # Boots the real system and runs one benchmark scenario end to end with the baseline agent.
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start stack
+        run: |
+          nohup npm run stack > stack.log 2>&1 &
+          sleep 12
+          curl -sf http://127.0.0.1:4100/services > /dev/null
+      - name: Benchmark scenario 01
+        run: npm run bench -- --agent baseline --only 01 --warmup 35
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-results
+          path: |
+            bench-results/
+            stack.log

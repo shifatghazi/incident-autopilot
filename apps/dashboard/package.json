@@ -1,0 +1,23 @@
+{
+  "name": "@autopilot/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Incident Autopilot dashboard: benchmark scorecard, incident timelines and live approvals. Deployable to Vercel.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.7.2"
+  }
+}

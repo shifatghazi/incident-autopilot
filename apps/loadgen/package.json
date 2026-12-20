@@ -1,0 +1,13 @@
+{
+  "name": "@autopilot/loadgen",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic customers: sends a steady stream of checkouts to the gateway.",
+  "scripts": {
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@autopilot/common": "*"
+  }
+}

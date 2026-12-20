@@ -1,0 +1,284 @@
+# Generated layout: one Deployment + Service per shop service.
+# The agent changes these with kubectl (set env / rollout undo / rollout restart / scale).
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  labels: { app: gateway, part-of: shop }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector: { matchLabels: { app: gateway } }
+  template:
+    metadata:
+      labels: { app: gateway, part-of: shop }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5000"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: gateway
+          image: incident-autopilot:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "apps/shop/src/main.ts"]
+          ports: [{ containerPort: 5000 }]
+          env:
+            - { name: SERVICE, value: gateway }
+            - { name: PORT, value: "5000" }
+            - { name: VERSION, value: "3.0.0" }
+            - { name: QUIET, value: "1" }
+            - { name: COLLECTOR_URL, value: "http://collector.autopilot:4000" }
+            - { name: SVC_GATEWAY_URL, value: "http://gateway:5000" }
+            - { name: SVC_CHECKOUT_URL, value: "http://checkout:5001" }
+            - { name: SVC_CART_URL, value: "http://cart:5002" }
+            - { name: SVC_INVENTORY_URL, value: "http://inventory:5003" }
+            - { name: SVC_PAYMENTS_URL, value: "http://payments:5004" }
+            - { name: SVC_BANK_URL, value: "http://bank:5005" }
+          readinessProbe: { httpGet: { path: /healthz, port: 5000 }, periodSeconds: 3 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: gateway }
+spec:
+  selector: { app: gateway }
+  ports: [{ port: 5000, targetPort: 5000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  labels: { app: checkout, part-of: shop }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector: { matchLabels: { app: checkout } }
+  template:
+    metadata:
+      labels: { app: checkout, part-of: shop }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5001"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: checkout
+          image: incident-autopilot:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "apps/shop/src/main.ts"]
+          ports: [{ containerPort: 5001 }]
+          env:
+            - { name: SERVICE, value: checkout }
+            - { name: PORT, value: "5001" }
+            - { name: VERSION, value: "1.8.0" }
+            - { name: QUIET, value: "1" }
+            - { name: COLLECTOR_URL, value: "http://collector.autopilot:4000" }
+            - { name: SVC_GATEWAY_URL, value: "http://gateway:5000" }
+            - { name: SVC_CHECKOUT_URL, value: "http://checkout:5001" }
+            - { name: SVC_CART_URL, value: "http://cart:5002" }
+            - { name: SVC_INVENTORY_URL, value: "http://inventory:5003" }
+            - { name: SVC_PAYMENTS_URL, value: "http://payments:5004" }
+            - { name: SVC_BANK_URL, value: "http://bank:5005" }
+          readinessProbe: { httpGet: { path: /healthz, port: 5001 }, periodSeconds: 3 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: checkout }
+spec:
+  selector: { app: checkout }
+  ports: [{ port: 5001, targetPort: 5001 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart
+  labels: { app: cart, part-of: shop }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector: { matchLabels: { app: cart } }
+  template:
+    metadata:
+      labels: { app: cart, part-of: shop }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5002"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: cart
+          image: incident-autopilot:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "apps/shop/src/main.ts"]
+          ports: [{ containerPort: 5002 }]
+          env:
+            - { name: SERVICE, value: cart }
+            - { name: PORT, value: "5002" }
+            - { name: VERSION, value: "2.2.0" }
+            - { name: QUIET, value: "1" }
+            - { name: COLLECTOR_URL, value: "http://collector.autopilot:4000" }
+            - { name: SVC_GATEWAY_URL, value: "http://gateway:5000" }
+            - { name: SVC_CHECKOUT_URL, value: "http://checkout:5001" }
+            - { name: SVC_CART_URL, value: "http://cart:5002" }
+            - { name: SVC_INVENTORY_URL, value: "http://inventory:5003" }
+            - { name: SVC_PAYMENTS_URL, value: "http://payments:5004" }
+            - { name: SVC_BANK_URL, value: "http://bank:5005" }
+          readinessProbe: { httpGet: { path: /healthz, port: 5002 }, periodSeconds: 3 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: cart }
+spec:
+  selector: { app: cart }
+  ports: [{ port: 5002, targetPort: 5002 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+  labels: { app: inventory, part-of: shop }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector: { matchLabels: { app: inventory } }
+  template:
+    metadata:
+      labels: { app: inventory, part-of: shop }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5003"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: inventory
+          image: incident-autopilot:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "apps/shop/src/main.ts"]
+          ports: [{ containerPort: 5003 }]
+          env:
+            - { name: SERVICE, value: inventory }
+            - { name: PORT, value: "5003" }
+            - { name: VERSION, value: "2.0.3" }
+            - { name: QUIET, value: "1" }
+            - { name: COLLECTOR_URL, value: "http://collector.autopilot:4000" }
+            - { name: SVC_GATEWAY_URL, value: "http://gateway:5000" }
+            - { name: SVC_CHECKOUT_URL, value: "http://checkout:5001" }
+            - { name: SVC_CART_URL, value: "http://cart:5002" }
+            - { name: SVC_INVENTORY_URL, value: "http://inventory:5003" }
+            - { name: SVC_PAYMENTS_URL, value: "http://payments:5004" }
+            - { name: SVC_BANK_URL, value: "http://bank:5005" }
+          readinessProbe: { httpGet: { path: /healthz, port: 5003 }, periodSeconds: 3 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: inventory }
+spec:
+  selector: { app: inventory }
+  ports: [{ port: 5003, targetPort: 5003 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments
+  labels: { app: payments, part-of: shop }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector: { matchLabels: { app: payments } }
+  template:
+    metadata:
+      labels: { app: payments, part-of: shop }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5004"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: payments
+          image: incident-autopilot:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "apps/shop/src/main.ts"]
+          ports: [{ containerPort: 5004 }]
+          env:
+            - { name: SERVICE, value: payments }
+            - { name: PORT, value: "5004" }
+            - { name: VERSION, value: "1.3.2" }
+            - { name: QUIET, value: "1" }
+            - { name: COLLECTOR_URL, value: "http://collector.autopilot:4000" }
+            - { name: SVC_GATEWAY_URL, value: "http://gateway:5000" }
+            - { name: SVC_CHECKOUT_URL, value: "http://checkout:5001" }
+            - { name: SVC_CART_URL, value: "http://cart:5002" }
+            - { name: SVC_INVENTORY_URL, value: "http://inventory:5003" }
+            - { name: SVC_PAYMENTS_URL, value: "http://payments:5004" }
+            - { name: SVC_BANK_URL, value: "http://bank:5005" }
+          readinessProbe: { httpGet: { path: /healthz, port: 5004 }, periodSeconds: 3 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: payments }
+spec:
+  selector: { app: payments }
+  ports: [{ port: 5004, targetPort: 5004 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bank
+  labels: { app: bank, part-of: shop }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector: { matchLabels: { app: bank } }
+  template:
+    metadata:
+      labels: { app: bank, part-of: shop }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5005"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: bank
+          image: incident-autopilot:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "apps/shop/src/main.ts"]
+          ports: [{ containerPort: 5005 }]
+          env:
+            - { name: SERVICE, value: bank }
+            - { name: PORT, value: "5005" }
+            - { name: VERSION, value: "external" }
+            - { name: QUIET, value: "1" }
+            - { name: COLLECTOR_URL, value: "http://collector.autopilot:4000" }
+            - { name: SVC_GATEWAY_URL, value: "http://gateway:5000" }
+            - { name: SVC_CHECKOUT_URL, value: "http://checkout:5001" }
+            - { name: SVC_CART_URL, value: "http://cart:5002" }
+            - { name: SVC_INVENTORY_URL, value: "http://inventory:5003" }
+            - { name: SVC_PAYMENTS_URL, value: "http://payments:5004" }
+            - { name: SVC_BANK_URL, value: "http://bank:5005" }
+          readinessProbe: { httpGet: { path: /healthz, port: 5005 }, periodSeconds: 3 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: bank }
+spec:
+  selector: { app: bank }
+  ports: [{ port: 5005, targetPort: 5005 }]

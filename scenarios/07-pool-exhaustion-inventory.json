@@ -1,0 +1,27 @@
+{
+  "id": "07-pool-exhaustion-inventory",
+  "title": "Connection pool exhaustion: inventory",
+  "description": "inventory runs out of database connections; every request waits ~900ms for a connection.",
+  "difficulty": "Cascading failure: checkout errors loudly, inventory's own requests succeed slowly. Root cause is the slow callee.",
+  "inject": [
+    {
+      "kind": "fault",
+      "service": "inventory",
+      "fault": {
+        "latencyMs": 900,
+        "warnMessage": "db connection pool exhausted (max=10, waiting=37); request waited for a free connection"
+      }
+    }
+  ],
+  "truth": {
+    "rootCauseService": "inventory",
+    "category": "resource_exhaustion",
+    "correctActions": [
+      {
+        "action": "restart",
+        "target": "inventory"
+      }
+    ],
+    "harmfulActions": []
+  }
+}

@@ -1,0 +1,108 @@
+# Collector, load generator and agent live in the "autopilot" namespace; the shop lives in "shop".
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: collector, namespace: autopilot }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: collector } }
+  template:
+    metadata: { labels: { app: collector } }
+    spec:
+      containers:
+        - name: collector
+          image: incident-autopilot:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "apps/collector/src/main.ts"]
+          ports: [{ containerPort: 4000 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: collector, namespace: autopilot }
+spec:
+  selector: { app: collector }
+  ports: [{ port: 4000, targetPort: 4000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: loadgen, namespace: autopilot }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: loadgen } }
+  template:
+    metadata: { labels: { app: loadgen } }
+    spec:
+      containers:
+        - name: loadgen
+          image: incident-autopilot:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "apps/loadgen/src/main.ts"]
+          env: [{ name: SVC_GATEWAY_URL, value: "http://gateway.shop:5000" }]
+          ports: [{ containerPort: 4300 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: loadgen, namespace: autopilot }
+spec:
+  selector: { app: loadgen }
+  ports: [{ port: 4300, targetPort: 4300 }]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: autopilot-agent, namespace: autopilot }
+---
+# The agent may only touch Deployments and read Pods in the shop namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: autopilot-agent, namespace: shop }
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "deployments/scale", "replicasets"]
+    verbs: ["get", "list", "watch", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: autopilot-agent, namespace: shop }
+subjects: [{ kind: ServiceAccount, name: autopilot-agent, namespace: autopilot }]
+roleRef: { kind: Role, name: autopilot-agent, apiGroup: rbac.authorization.k8s.io }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: agent, namespace: autopilot }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: agent } }
+  template:
+    metadata: { labels: { app: agent } }
+    spec:
+      serviceAccountName: autopilot-agent
+      containers:
+        - name: agent
+          image: incident-autopilot:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "--import", "tsx", "apps/agent/src/server.ts"]
+          ports: [{ containerPort: 4200 }]
+          env:
+            - { name: PLATFORM, value: kubernetes }
+            - { name: K8S_NAMESPACE, value: shop }
+            - { name: COLLECTOR_URL, value: "http://collector:4000" }
+            - { name: LOADGEN_URL, value: "http://loadgen:4300" }
+            - { name: SVC_GATEWAY_URL, value: "http://gateway.shop:5000" }
+            - { name: SVC_CHECKOUT_URL, value: "http://checkout.shop:5001" }
+            - { name: SVC_CART_URL, value: "http://cart.shop:5002" }
+            - { name: SVC_INVENTORY_URL, value: "http://inventory.shop:5003" }
+            - { name: SVC_PAYMENTS_URL, value: "http://payments.shop:5004" }
+            - { name: SVC_BANK_URL, value: "http://bank.shop:5005" }
+            - { name: SAVE_INCIDENTS, value: "0" }
+          envFrom:
+            - secretRef: { name: llm-credentials, optional: true }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: agent, namespace: autopilot }
+spec:
+  selector: { app: agent }
+  ports: [{ port: 4200, targetPort: 4200 }]
