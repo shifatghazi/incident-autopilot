@@ -35,6 +35,7 @@ export default function Home() {
   const runs = latestRuns();
   const all = loadRuns();
   const primary = runs.find((r) => r.agent.kind === 'llm') ?? runs[0];
+  const hasAiRun = runs.some((r) => r.agent.kind === 'llm');
 
   return (
     <>
@@ -58,6 +59,18 @@ export default function Home() {
           <p className="muted small" style={{ margin: 0 }}>Each run is graded against ground truth: right service, right fix, nothing harmful, and how fast the system recovered.</p>
         </div>
       </div>
+
+      <div className="row" style={{ marginTop: 20 }}>
+        <Link href="/replay" className="btn btn-ok">Try a replay →</Link>
+        <Link href="/architecture" className="btn">How it works</Link>
+      </div>
+
+      {!hasAiRun && primary && (
+        <div className="callout" style={{ marginTop: 28 }}>
+          <strong>Status:</strong> baseline results shown. AI agent evaluation in progress. The numbers below come from the rule-based runbook the AI agent is measured against;
+          AI results will appear here once recorded.
+        </div>
+      )}
 
       {!primary ? (
         <div className="panel empty" style={{ marginTop: 32 }}>

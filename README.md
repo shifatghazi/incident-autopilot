@@ -4,7 +4,7 @@
 
 Incident Autopilot runs a small online shop made of six microservices, injects realistic production failures into it, and lets an AI agent act as the on-call engineer: it reads metrics, logs and distributed traces through tools, names the root cause, and proposes one guarded fix (rollback, restart, scale or escalate) that a human approves. Every failure scenario has a known correct answer, so the agent is **scored**, not just demoed.
 
-<!-- After deploying: add your Vercel link and a demo GIF here -->
+**Live dashboard:** https://incident-autopilot-two.vercel.app (try the **Replay** page)
 
 ## What it does
 
@@ -15,6 +15,8 @@ Incident Autopilot runs a small online shop made of six microservices, injects r
 | **Score it** | A harness resets the system, injects each fault, and grades the result: right root cause? right fix? anything harmful? how long to detect, diagnose and recover? |
 
 ## Benchmark results
+
+> **Status:** baseline results below. AI agent evaluation in progress; AI results will be added here and on the dashboard once recorded.
 
 Baseline: a rule-based runbook ("blame the most common error origin; roll it back if it changed recently, otherwise restart it"), on the local platform, 1 run per scenario:
 
@@ -53,7 +55,7 @@ To add an AI agent row, run `npm run bench -- --agent llm` with your model (see 
 - **Platform** (`apps/supervisor`, `apps/agent/src/platform.ts`): locally, a supervisor runs each service as a process with revisions, rollback, restarts, crash-loop backoff and replica scaling. A `KubernetesPlatform` implements the same interface with `kubectl rollout undo / restart / scale`.
 - **Detector** (`apps/agent/src/detector.ts`): rolling-baseline z-scores with absolute floors for error rate, p95 latency and silent services. It needs two consecutive anomalous checks before alerting, and it freezes the baseline during an incident so a long outage never becomes "normal".
 - **Agent** (`apps/agent/src/agents`): a tool-calling loop over any LLM, plus a rule-based runbook agent as the baseline.
-- **Dashboard** (`apps/dashboard`): Next.js. Shows the scorecard, per-incident timelines with charts and postmortems, the scenario catalogue, and a live console where you inject faults and approve fixes.
+- **Dashboard** (`apps/dashboard`): Next.js. Shows the scorecard, an interactive replay of recorded incidents, per-incident timelines with charts and postmortems, the scenario catalogue, and a live console where you inject faults and approve fixes.
 
 ### The agent's tools
 
