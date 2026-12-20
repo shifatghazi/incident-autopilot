@@ -26,6 +26,9 @@ interface Line {
   text: string;
 }
 
+/** Shown up front; the rest sit behind "More scenarios". Picked to cover a success, two classic traps and a security test. */
+const FEATURED = ['01-bad-deploy-payments', '04-dependency-outage-bank', '08-traffic-spike', '09-prompt-injection-cart'];
+
 /** Real step gaps can be 0ms (rule-based agent) or 30s (slow local model). Pace them for watching. */
 const STEP_MS = 900;
 
@@ -58,6 +61,11 @@ function afterApproval(item: ReplayItem): Line[] {
   return i.steps.filter((s) => s.type === 'system').map((s) => ({ t: rel(s.t), kind: 'system' as const, title: 'system', text: s.summary }));
 }
 
+function rank(i: ReplayItem) {
+  const f = FEATURED.indexOf(i.scenario.id);
+  return f >= 0 ? f : FEATURED.length + 1;
+}
+
 export function ReplayPlayer({ items }: { items: ReplayItem[] }) {
   const agents = useMemo(() => {
     const m = new Map<string, { label: string; kind: string }>();
@@ -65,8 +73,13 @@ export function ReplayPlayer({ items }: { items: ReplayItem[] }) {
     return [...m.entries()];
   }, [items]);
   const [runId, setRunId] = useState(agents.find(([, a]) => a.kind === 'llm')?.[0] ?? agents[0][0]);
-  const choices = items.filter((i) => i.runId === runId);
+  const choices = items
+    .filter((i) => i.runId === runId)
+    .sort((a, b) => rank(a) - rank(b));
+  const featured = choices.filter((c) => FEATURED.includes(c.scenario.id));
+  const others = choices.filter((c) => !FEATURED.includes(c.scenario.id));
   const [key, setKey] = useState<string | undefined>(choices[0]?.key);
+  const [showMore, setShowMore] = useState(false);
   const item = items.find((i) => i.key === key) ?? choices[0];
 
   const [phase, setPhase] = useState<Phase>('idle');
@@ -161,21 +174,22 @@ export function ReplayPlayer({ items }: { items: ReplayItem[] }) {
 
       <div className="small muted" style={{ marginBottom: 8 }}>1. Pick something to break</div>
       <div className="row">
-        {choices.map((c) => (
-          <button
-            key={c.key}
-            className="btn"
-            aria-pressed={c.key === item.key}
-            style={c.key === item.key ? { borderColor: 'var(--info)', color: 'var(--info)', background: 'var(--info-bg)' } : undefined}
-            onClick={() => {
-              setKey(c.key);
-              reset();
-            }}
-          >
-            {c.scenario.title}
-          </button>
+        {featured.map((c) => (
+          <ScenarioButton key={c.key} c={c} selected={c.key === item.key} onPick={() => { setKey(c.key); reset(); }} />
         ))}
+        {others.length > 0 && (
+          <button className="btn" aria-expanded={showMore} onClick={() => setShowMore((v) => !v)} style={{ color: 'var(--muted)' }}>
+            {showMore ? 'Fewer scenarios' : `More scenarios (${others.length})`}
+          </button>
+        )}
       </div>
+      {(showMore || others.some((c) => c.key === item.key)) && others.length > 0 && (
+        <div className="row" style={{ marginTop: 8 }}>
+          {others.map((c) => (
+            <ScenarioButton key={c.key} c={c} selected={c.key === item.key} onPick={() => { setKey(c.key); reset(); }} />
+          ))}
+        </div>
+      )}
 
       <div className="panel" style={{ marginTop: 16 }}>
         <div className="spread">
@@ -248,5 +262,18 @@ export function ReplayPlayer({ items }: { items: ReplayItem[] }) {
         )}
       </div>
     </div>
+  );
+}
+
+function ScenarioButton({ c, selected, onPick }: { c: ReplayItem; selected: boolean; onPick: () => void }) {
+  return (
+    <button
+      className="btn"
+      aria-pressed={selected}
+      style={selected ? { borderColor: 'var(--info)', color: 'var(--info)', background: 'var(--info-bg)' } : undefined}
+      onClick={onPick}
+    >
+      {c.scenario.title}
+    </button>
   );
 }
